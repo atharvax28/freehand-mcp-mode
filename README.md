@@ -75,7 +75,7 @@ models, skills, MCP servers, traces, stats). `python server.py terminal <folder>
 
 **It stops this**
 
-- 🚫 Seeing anything but the folder you named, junction tricks included
+- 🚫 Seeing your files outside the folder you named, junction tricks included
 - 🙈 Reading your `.env` files, which show up empty
 - ✋ Editing existing git hooks, `.claude`, `.vscode` or `.mcp.json` (new ones are reported)
 - 🧷 Planting hooks or skills that follow you into the next project
@@ -84,6 +84,7 @@ models, skills, MCP servers, traces, stats). `python server.py terminal <folder>
 **It does not stop this**
 
 - 🔑 FreeHand can read its own sign-in token and reach the internet, so **do not run it on code you do not trust**
+- 🗂️ A run can read and change FreeHand's saved sessions, including those from your other projects
 - 📤 File contents go to the model provider, so keep private folders out of `--roots`
 - 👀 Code it writes runs with your rights once you run it, so **read the diff**
 - 🪺 Nested repositories and package scripts are not watched
