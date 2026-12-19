@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 448" role="img" aria-labelledby="architecture-title architecture-desc">
+<title id="architecture-title">How freehand-mcp-mode works</title>
+<desc id="architecture-desc">Your coding agent sends a task to the freehand MCP server, which runs FreeHand in a Docker container with one project folder mounted. FreeHand sends file contents to the model provider, and your agent reads the diff.</desc>
+<defs>
+<marker id="architecture-arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto-start-reverse"><path d="M0,0 L9,4 L0,8 Z" fill="#b9b4aa"/></marker>
+</defs>
+<style>
+.name{font:600 15px Geist,'Segoe UI',system-ui,sans-serif;fill:#f4f1ea}
+.sub{font:11px 'Geist Mono',ui-monospace,Consolas,monospace;fill:#8d887f}
+.tag{font:9px 'Geist Mono',ui-monospace,Consolas,monospace;fill:#b9b4aa;letter-spacing:.08em}
+.lab{font:10px 'Geist Mono',ui-monospace,Consolas,monospace;fill:#b9b4aa;letter-spacing:.06em}
+.node{fill:#0c0d13;stroke:#f4f1ea;stroke-opacity:.28}
+.line{fill:none;stroke:#b9b4aa;stroke-width:1.2}
+.back{fill:none;stroke:#b9b4aa;stroke-width:1;stroke-dasharray:4 3}
+</style>
+<rect width="960" height="448" rx="14" fill="#05060a"/>
+
+<rect x="592" y="120" width="336" height="144" rx="8" fill="#ffb24d" fill-opacity=".05" stroke="#ffb24d" stroke-opacity=".7" stroke-dasharray="6 4"/>
+<rect x="604" y="112" width="124" height="16" fill="#05060a"/>
+<text x="666" y="124" text-anchor="middle" class="lab" style="fill:#ffb24d">DOCKER CONTAINER</text>
+
+<line class="line" x1="232" y1="176" x2="312" y2="176" marker-end="url(#architecture-arrow)"/>
+<line class="back" x1="312" y1="208" x2="232" y2="208" marker-end="url(#architecture-arrow)"/>
+<line class="line" x1="512" y1="176" x2="660" y2="176" marker-end="url(#architecture-arrow)"/>
+<line class="back" x1="660" y1="208" x2="512" y2="208" marker-end="url(#architecture-arrow)"/>
+<line class="line" x1="760" y1="152" x2="760" y2="88" marker-start="url(#architecture-arrow)" marker-end="url(#architecture-arrow)"/>
+<line class="line" x1="760" y1="232" x2="760" y2="312" marker-start="url(#architecture-arrow)" marker-end="url(#architecture-arrow)"/>
+<path class="back" d="M132,232 V340 Q132,348 140,348 H660" marker-end="url(#architecture-arrow)"/>
+
+<g text-anchor="middle" class="lab">
+<rect x="254" y="156" width="36" height="13" fill="#05060a"/><text x="272" y="166">TASK</text>
+<rect x="248" y="215" width="48" height="13" fill="#05060a"/><text x="272" y="225">RESULT</text>
+<rect x="516" y="156" width="72" height="13" fill="#05060a"/><text x="552" y="166">DOCKER RUN</text>
+<rect x="528" y="215" width="48" height="13" fill="#05060a"/><text x="552" y="225">RESULT</text>
+<rect x="362" y="329" width="68" height="13" fill="#05060a"/><text x="396" y="339">READS DIFF</text>
+</g>
+<g class="lab">
+<rect x="768" y="96" width="92" height="13" fill="#05060a"/><text x="770" y="106">FILE CONTENTS</text>
+<rect x="768" y="281" width="84" height="13" fill="#05060a"/><text x="770" y="291">READ, WRITE</text>
+</g>
+
+<rect class="node" x="32" y="152" width="200" height="80" rx="6"/>
+<rect x="40" y="160" width="40" height="13" rx="2" fill="none" stroke="#f4f1ea" stroke-opacity=".25"/><text x="60" y="170" text-anchor="middle" class="tag">AGENT</text>
+<text x="132" y="197" text-anchor="middle" class="name">Your coding agent</text>
+<text x="132" y="216" text-anchor="middle" class="sub">Claude Code, Codex, ...</text>
+
+<rect class="node" x="312" y="152" width="200" height="80" rx="6"/>
+<rect x="320" y="160" width="32" height="13" rx="2" fill="none" stroke="#f4f1ea" stroke-opacity=".25"/><text x="336" y="170" text-anchor="middle" class="tag">MCP</text>
+<text x="412" y="197" text-anchor="middle" class="name">freehand server</text>
+<text x="412" y="216" text-anchor="middle" class="sub">runs on your computer</text>
+
+<rect x="660" y="152" width="200" height="80" rx="6" fill="#1a1308" stroke="#ffb24d" stroke-width="1.5"/>
+<text x="760" y="189" text-anchor="middle" class="name" style="fill:#ffb24d">FreeHand</text>
+<text x="760" y="209" text-anchor="middle" class="sub" style="fill:#b9b4aa">writes code, runs tests</text>
+
+<rect class="node" x="660" y="312" width="200" height="72" rx="6"/>
+<rect x="668" y="320" width="40" height="13" rx="2" fill="none" stroke="#f4f1ea" stroke-opacity=".25"/><text x="688" y="330" text-anchor="middle" class="tag">FILES</text>
+<text x="760" y="354" text-anchor="middle" class="name">One project folder</text>
+<text x="760" y="372" text-anchor="middle" class="sub">.env files read as empty</text>
+
+<rect class="node" x="660" y="24" width="200" height="64" rx="6" stroke-dasharray="3 3"/>
+<text x="760" y="52" text-anchor="middle" class="name">Model provider</text>
+<text x="760" y="70" text-anchor="middle" class="sub">your ChatGPT plan</text>
+
+<line x1="32" y1="408" x2="928" y2="408" stroke="#f4f1ea" stroke-opacity=".12"/>
+<rect x="32" y="420" width="12" height="10" rx="2" fill="#1a1308" stroke="#ffb24d"/><text x="52" y="429" class="lab">RUNS COMMANDS WITHOUT ASKING</text>
+<line class="line" x1="292" y1="425" x2="320" y2="425"/><text x="328" y="429" class="lab">SENT</text>
+<line class="back" x1="392" y1="425" x2="420" y2="425"/><text x="428" y="429" class="lab">COMES BACK OR IS READ</text>
+</svg>

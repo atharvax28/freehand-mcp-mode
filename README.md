@@ -3,33 +3,27 @@
 </p>
 
 <p align="center">
-  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-4a8dff?style=for-the-badge&labelColor=0a0c11">
-  <img alt="MCP server" src="https://img.shields.io/badge/MCP-local_stdio-ff4a8d?style=for-the-badge&labelColor=0a0c11">
-  <img alt="Runs in Docker" src="https://img.shields.io/badge/sandbox-Docker-ff8a2a?style=for-the-badge&labelColor=0a0c11">
-  <img alt="Tested on Windows" src="https://img.shields.io/badge/tested_on-Windows-3fb950?style=for-the-badge&labelColor=0a0c11">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ffb24d?style=for-the-badge&labelColor=05060a">
+  <img alt="MCP server" src="https://img.shields.io/badge/MCP-local_stdio-ffb24d?style=for-the-badge&labelColor=05060a">
+  <img alt="Runs in Docker" src="https://img.shields.io/badge/sandbox-Docker-ffb24d?style=for-the-badge&labelColor=05060a">
+  <img alt="Tested on Windows" src="https://img.shields.io/badge/tested_on-Windows-ffb24d?style=for-the-badge&labelColor=05060a">
 </p>
 
 <h3 align="center">Your AI agent hands coding tasks to FreeHand, which works inside a Docker container.</h3>
 
-Microsoft's [FreeHand](https://github.com/microsoft/FreeHand) is a coding agent with one tool, `bash`, and no
-permission prompts. That makes it quick, and it is not something to let loose on your laptop. This puts it in a
-container that sees **one project folder**, and lets Claude Code, Codex and friends boss it around.
+Microsoft's [FreeHand](https://github.com/microsoft/FreeHand) is a coding agent with one tool, `bash`, and it runs
+commands without asking. This MCP server runs it in a container that gets **one project folder** of yours. Claude Code,
+Codex and other agents can then send it tasks and check what it did.
 
-```mermaid
-flowchart LR
-    A["🧠 Your agent<br/>Claude · Codex · opencode · ..."] -- brief --> M["🔌 freehand MCP server"]
-    M -- docker run --> F
-    subgraph box ["🔒 sealed container"]
-      F["✋ FreeHand"]
-    end
-    F <--> P["📁 one project folder"]
-    F -- "result + warnings" --> M
-    M -- "diff to check" --> A
-```
+## How it works
 
-## ⚡ The numbers
+<p align="center">
+  <img src="docs/architecture.svg" width="880" alt="Your agent sends a task to the freehand server, which runs FreeHand in a Docker container with one project folder. File contents go to the model provider, and your agent reads the diff.">
+</p>
 
-Three small coding tasks, hidden tests, **every setup passed all 94**.
+## Speed and tokens
+
+Three small coding tasks with hidden tests. Every setup passed all 94 tests.
 
 ```text
 TIME (seconds)
@@ -43,10 +37,11 @@ Claude Code alone         ██████████████████
 Claude Code + FreeHand    ███                   0.35M
 ```
 
-> One run each, on tasks too easy to separate them on quality. It shows speed and token use, nothing more.
-> Claude Code ran with the author's own plugins loaded. `python bench/bench.py` runs it on your machine.
+Each setup ran each task once. The tasks were too easy to compare code quality, so read these numbers as speed and
+token use only. Claude Code ran with the author's own plugins loaded. `python bench/bench.py` runs the same tasks on
+your computer.
 
-## 🚀 Four commands
+## Set up
 
 ```bash
 git clone https://github.com/atharvax28/freehand-mcp-mode && cd freehand-mcp-mode
@@ -55,51 +50,52 @@ python login.py                        # ChatGPT sign-in in your browser
 python install.py --roots ~/projects   # finds your agents and sets each one up
 ```
 
-`--roots` is the fence: FreeHand may only work in sub-folders of what you list. `--model` picks a default model.
+FreeHand may only work in sub-folders of the folders you list in `--roots`. `--model` picks a default model.
 
-## 🎛️ Say the word
+## Use it
 
-| Your agent | Do this | Checked |
+| Your agent | How to start | What was checked |
 |---|---|---|
-| Claude Code | `/freehand:mode <task>` | real coding task |
-| Codex | `$freehand-mode <task>` | real coding task |
-| opencode | ask for *FreeHand mode* | real tool call |
-| Antigravity | ask for *FreeHand mode* | set up, asks permission on first use |
-| Grok | ask for *FreeHand mode* | connects, both tools listed |
+| Claude Code | `/freehand:mode <task>` | a real coding task |
+| Codex | `$freehand-mode <task>` | a real coding task |
+| opencode | ask for FreeHand mode | a real tool call |
+| Antigravity | ask for FreeHand mode | set up, asks permission on first use |
+| Grok | ask for FreeHand mode | connects and lists both tools |
 | Cursor, Claude Desktop, Gemini CLI | the skill or the `freehand_mode` prompt | not tested |
 
-Two tools do all of it: `freehand_run` (a task, with sessions you can resume) and `freehand_command` (sessions,
-models, skills, MCP servers, traces, stats). `python server.py terminal <folder>` opens FreeHand's own screen.
+There are two tools. `freehand_run` gives FreeHand a task in a session you can resume. `freehand_command` handles
+sessions, models, skills, MCP servers, traces and stats. `python server.py terminal <folder>` opens FreeHand's own
+screen.
 
-## 🔒 The box
+## What the container protects
 
-**It stops this**
+**Blocked**
 
-- 🚫 Seeing your files outside the folder you named, junction tricks included
-- 🙈 Reading your `.env` files, which show up empty
-- ✋ Editing existing git hooks, `.claude`, `.vscode` or `.mcp.json` (new ones are reported)
-- 🧷 Planting hooks or skills that follow you into the next project
-- ⏱️ Running forever: past the time limit, the container is killed
+- FreeHand sees none of your other folders, including ones reached through a Windows junction.
+- Your `.env` files read as empty.
+- It cannot edit existing git hooks, `.claude`, `.vscode` or `.mcp.json`. The server reports new ones.
+- A task cannot add hooks or skills that would apply to your next project.
+- The server kills the container when a run passes its time limit.
 
-**It does not stop this**
+**Not blocked**
 
-- 🔑 FreeHand can read its own sign-in token and reach the internet, so **do not run it on code you do not trust**
-- 🗂️ A run can read and change FreeHand's saved sessions, including those from your other projects
-- 📤 File contents go to the model provider, so keep private folders out of `--roots`
-- 👀 Code it writes runs with your rights once you run it, so **read the diff**
-- 🪺 Nested repositories and package scripts are not watched
+- FreeHand can read its own sign-in token and reach the internet. Do not run it on code you do not trust.
+- It can read and change its saved sessions, including those from your other projects.
+- File contents go to the model provider. Keep private folders out of `--roots`.
+- Code it writes runs with your rights once you run it. Read the diff.
+- The server does not watch nested repositories or package scripts.
 
-## 🧪 Kick the tyres
+## Run the checks
 
 ```bash
 python -m pytest -q    # quick
-python e2e.py          # real FreeHand runs that try to break the box (Docker up, uses your plan)
+python e2e.py          # real FreeHand runs that try to get out of the container (Docker up, uses your plan)
 python agent_check.py  # a Claude agent drives the server (requirements-dev.txt, in a venv)
 ```
 
-`check_update.py` tells you when FreeHand ships a new release. It never upgrades on its own.
+`check_update.py` tells you when FreeHand publishes a new release. It never upgrades on its own.
 
 ---
 
-<sub>MIT. An independent project, not affiliated with or endorsed by Microsoft, OpenAI or Anthropic. FreeHand is
-downloaded when you build the image.</sub>
+<sub>MIT license. An independent project, not affiliated with or endorsed by Microsoft, OpenAI or Anthropic. The image
+build downloads FreeHand.</sub>
