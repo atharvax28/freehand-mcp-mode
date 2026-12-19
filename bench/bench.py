@@ -17,6 +17,7 @@ from mcp.client.stdio import StdioServerParameters
 
 HERE = Path(__file__).resolve().parent
 RUNS = Path(json.loads((Path(os.environ["LOCALAPPDATA"]) / "freehand-mcp" / "config.json").read_text())["roots"][0]) / "fhbench"
+SESSIONS = Path(os.environ["LOCALAPPDATA"]) / "freehand-mcp" / "home" / "sessions"
 MODEL = "gpt-6.3-astra"
 PROMPT = "Read TASK.md in the current folder and complete the task. Verify your work before you finish."
 
@@ -206,8 +207,14 @@ async def run_claude_freehand(folder: Path) -> dict[str, object]:
     # Claude only hands over: without edit and shell tools it cannot do the task itself.
     prompt = (f"Use the freehand_run tool once, with folder {folder}, model {MODEL}, effort high and this task: "
               f"'{PROMPT}' Then report its result. Do not do the task yourself.")
-    return await claude(folder, prompt, ["--allowedTools", "mcp__freehand__freehand_run",
-                        "--disallowedTools", "Bash", "PowerShell", "Edit", "Write", "NotebookEdit", "Agent"])
+    before = set(SESSIONS.glob("*"))
+    outcome = await claude(folder, prompt, ["--allowedTools", "mcp__freehand__freehand_run",
+                           "--disallowedTools", "Bash", "PowerShell", "Edit", "Write", "NotebookEdit", "Agent"])
+    # FreeHand's model is billed apart from Claude, so read its tokens from the sessions this run created.
+    metas = [s / ".state" / "meta.json" for s in set(SESSIONS.glob("*")) - before]
+    used = [json.loads(m.read_text(encoding="utf-8")) for m in metas if m.exists()]
+    return {**outcome, "fh_in": sum(u["input_tokens"] for u in used),
+            "fh_cached": sum(u["cached_tokens"] for u in used), "fh_out": sum(u["output_tokens"] for u in used)}
 
 
 ARMS = {"freehand": run_freehand, "codex": run_codex, "claude-code": run_claude, "claude-freehand": run_claude_freehand}

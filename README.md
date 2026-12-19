@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ffb24d?style=for-the-badge&labelColor=05060a">
-  <img alt="MCP server" src="https://img.shields.io/badge/MCP-local_stdio-ffb24d?style=for-the-badge&labelColor=05060a">
-  <img alt="Runs in Docker" src="https://img.shields.io/badge/sandbox-Docker-ffb24d?style=for-the-badge&labelColor=05060a">
-  <img alt="Tested on Windows" src="https://img.shields.io/badge/tested_on-Windows-ffb24d?style=for-the-badge&labelColor=05060a">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ff5a36?style=for-the-badge&labelColor=141414">
+  <img alt="MCP server" src="https://img.shields.io/badge/MCP-local_stdio-ff5a36?style=for-the-badge&labelColor=141414">
+  <img alt="Runs in Docker" src="https://img.shields.io/badge/sandbox-Docker-ff5a36?style=for-the-badge&labelColor=141414">
+  <img alt="Tested on Windows" src="https://img.shields.io/badge/tested_on-Windows-ff5a36?style=for-the-badge&labelColor=141414">
 </p>
 
 <h3 align="center">Your AI agent hands coding tasks to FreeHand, which works inside a Docker container.</h3>
@@ -21,25 +21,35 @@ Codex and other agents can then send it tasks and check what it did.
   <img src="docs/architecture.svg" width="880" alt="Your agent sends a task to the freehand server, which runs FreeHand in a Docker container with one project folder. File contents go to the model provider, and your agent reads the diff.">
 </p>
 
-## Speed and tokens
+## Cost and speed
 
-Three small coding tasks with hidden tests. Every setup passed all 94 tests.
+Three small coding tasks with hidden tests, run two ways. Without FreeHand, Claude Code does the work. With FreeHand MCP
+mode, Claude Code hands each task over. Both passed all 94 tests.
 
-```text
-TIME (seconds)
-Claude Code alone         ████████████████████  579
-Codex                     █████████████         371
-Claude Code + FreeHand    ████████              232
-FreeHand alone            ██████                185
+<p align="center">
+  <img src="docs/costs.svg" width="880" alt="Model cost for three tasks: $1.40 without FreeHand, $0.88 with it, of which Claude is $0.48 and the model inside FreeHand is $0.41.">
+</p>
 
-CLAUDE INPUT TOKENS
-Claude Code alone         ████████████████████  2.4M
-Claude Code + FreeHand    ███                   0.35M
-```
+| All three tasks | Without FreeHand | With FreeHand MCP mode |
+|---|---|---|
+| Claude Sonnet 5.5 cost | $1.40 | $0.48 |
+| GPT-6.3 Astra cost, inside FreeHand | none | $0.41 |
+| **Total model cost** | **$1.40** | **$0.88** |
+| Claude input tokens | 2.4M | 0.35M |
+| Time | 579 s | 232 s |
 
-Each setup ran each task once. The tasks were too easy to compare code quality, so read these numbers as speed and
-token use only. Claude Code ran with the author's own plugins loaded. `python bench/bench.py` runs the same tasks on
-your computer.
+Running FreeHand on its own, with no Claude in front, took 185 s. Codex on the same model took 371 s.
+
+How to read the numbers:
+
+- Costs are API list prices. On a Claude or ChatGPT subscription you don't pay per token, so this is not your bill.
+- Claude's cost is what Claude Code reported. FreeHand's is its recorded token count priced from
+  [OpenAI's model page](https://developers.openai.com/api/docs/models/gpt-6.3-astra), with cached input at $0.40.
+- Claude Code ran with the author's plugins loaded. A plain install may spend less without FreeHand, which would
+  narrow the gap.
+- Each task ran once, and the tasks were too easy to compare code quality.
+
+`python bench/bench.py` runs the tasks on your computer and `python bench/chart.py` redraws the chart.
 
 ## Set up
 
