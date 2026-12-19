@@ -1,14 +1,16 @@
-"""Sign in with ChatGPT for this server (Docker Desktop up):  python login.py
+"""Sign in with ChatGPT for this server (Docker up):  freehand-mcp-mode login
 
 The browser step cannot finish inside a container, so FreeHand's sign-in module is read out of the image and run here.
 """
+import importlib
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 from types import ModuleType
 
-from server import IMAGE, home_dir
+from freehand_mcp.core import IMAGE
+from freehand_mcp.server import home_dir
 
 SOURCE = "/usr/local/lib/python3.12/site-packages/freehand/runtime/auth.py"
 
@@ -20,13 +22,12 @@ def load_auth() -> ModuleType:
         Path(folder, "freehand_auth.py").write_bytes(code)
         sys.path.insert(0, folder)
         try:
-            import freehand_auth
+            return importlib.import_module("freehand_auth")
         finally:
             sys.path.remove(folder)
-    return freehand_auth
 
 
-if __name__ == "__main__":
+def main() -> None:
     auth = load_auth()
     # The folder is passed in because FreeHand's own default calls os.getuid, which Windows lacks.
     account, _ = auth.login(auth.Store(home_dir()))

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "freehand-mcp-mode"
+dynamic = ["version"]
+description = "Run Microsoft's FreeHand coding agent from any AI agent, in a Docker container that sees one project folder."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = ["mcp==2.3.0"]
+keywords = ["mcp", "mcp-server", "freehand", "claude-code", "codex", "ai-agents", "docker", "sandbox"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Software Development",
+]
+
+[project.urls]
+Repository = "https://github.com/atharvax28/freehand-mcp-mode"
+Issues = "https://github.com/atharvax28/freehand-mcp-mode/issues"
+
+[project.scripts]
+freehand-mcp-mode = "freehand_mcp.cli:main"
+
+[tool.hatch.version]
+path = "freehand_mcp/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["freehand_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["freehand_mcp", "README.md", "LICENSE"]

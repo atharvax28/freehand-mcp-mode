@@ -11,3 +11,6 @@ contents to a third-party model). It must edit real projects and keep sessions; 
 | SDK | MCP Python SDK | Claude Code CLI needs a stdio server; the Agent SDK's tools live inside its own program | Agent SDK | unscored | 2026-12-19 |
 | Allowed folders | none until `install.py --roots` | the code goes to a third party, so the person names them | a built-in default | unscored | 2026-12-19 |
 | Every agent | MCP server, one `mode.md`, `install.py` | `SKILL.md` and MCP prompts are read by all of them | a copy per agent | unscored | 2026-12-19 |
+| Language | Python, shipped with uv | FreeHand's sign-in module is Python and is reused as is | Go | 0.90 | 2026-12-19 |
+| Distribution | `uv tool install` from git, PyPI on release | one install, keeps a stable path for agents | `uvx` each start | unscored | 2026-12-19 |
+| Image | prebuilt on ghcr.io, local build as fallback | no build for most people | always build | unscored | 2026-12-19 |

@@ -4,7 +4,6 @@
 """
 import asyncio
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -16,8 +15,11 @@ from mcp import Client
 from mcp.client.stdio import StdioServerParameters
 
 HERE = Path(__file__).resolve().parent
-RUNS = Path(json.loads((Path(os.environ["LOCALAPPDATA"]) / "freehand-mcp" / "config.json").read_text())["roots"][0]) / "fhbench"
-SESSIONS = Path(os.environ["LOCALAPPDATA"]) / "freehand-mcp" / "home" / "sessions"
+sys.path.insert(0, str(HERE.parent))
+from freehand_mcp.core import data_dir  # noqa: E402  needs the path line above
+
+RUNS = Path(json.loads((data_dir() / "config.json").read_text())["roots"][0]) / "fhbench"
+SESSIONS = data_dir() / "home" / "sessions"
 MODEL = "gpt-6.3-astra"
 PROMPT = "Read TASK.md in the current folder and complete the task. Verify your work before you finish."
 

@@ -11,9 +11,17 @@ from enum import StrEnum, auto
 from pathlib import Path, PurePosixPath
 from typing import Any, assert_never
 
-# Files in a project that can make code run on the Windows host.
+from freehand_mcp import __version__
+
+IMAGE = f"ghcr.io/atharvax28/freehand-mcp-mode:{__version__}"
+# Files in a project that can make code run on the host.
 PROTECTED = (".git/config", ".git/config.worktree", ".git/commondir", ".git/hooks", ".claude", ".vscode", ".mcp.json")
 CONTAINER_HOME = "/freehand-home"
+
+
+def data_dir() -> Path:
+    """Settings, sign-in and sessions live here. Windows has LOCALAPPDATA; elsewhere it is ~/.local/share."""
+    return Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share", "freehand-mcp")
 
 
 class Effort(StrEnum):
@@ -84,13 +92,13 @@ def describe(kind: Refusal, detail: str) -> str:
         case Refusal.SCHEMA:
             return f"FreeHand sent an event schema this server does not know: {detail}"
         case Refusal.NO_DOCKER:
-            return "The docker command was not found; install Docker Desktop"
+            return "The docker command was not found; install Docker"
         case Refusal.DAEMON_DOWN:
-            return "Docker Desktop is not running"
+            return "Docker is not running, or your user is not allowed to use it"
         case Refusal.NO_IMAGE:
-            return f"Image is missing. Build it with: docker build -t {detail}"
+            return f"Image {detail} is missing. Run: freehand-mcp-mode setup --roots <folder>"
         case Refusal.NO_ROOTS:
-            return "No folders are allowed yet. Run: python install.py --roots <folder>"
+            return "No folders are allowed yet. Run: freehand-mcp-mode setup --roots <folder>"
         case _:
             assert_never(kind)
 
@@ -159,6 +167,8 @@ def docker_argv(
     home_readonly: Sequence[str] = (),
     empty_file: Path,
     tty: bool = False,
+    user: str = "",
+    crlf: bool = False,
 ) -> list[str]:
     inside = container_path(project)
 
@@ -169,6 +179,10 @@ def docker_argv(
     argv = ["docker", "run", "--rm", "-i", *(["-t"] if tty else []), "--pull=never", "--name", name,
             "--memory", "4g", "--cpus", "4", "--pids-limit", "1024",
             *mount(project, inside), *mount(home, CONTAINER_HOME)]
+    if user:  # a uid with no passwd entry has no home folder or name of its own
+        argv[2:2] = ["--user", user, "-e", "HOME=/tmp", "-e", "USER=freehand", "-e", "LOGNAME=freehand"]
+    if crlf:  # the image has a second git config for checkouts made on Windows
+        argv[2:2] = ["-e", "GIT_CONFIG_SYSTEM=/etc/gitconfig-windows"]
     for rel in home_readonly:
         argv += mount(home / rel, f"{CONTAINER_HOME}/{rel}", readonly=True)
     for rel in protected:

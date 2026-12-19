@@ -5,3 +5,5 @@ __pycache__/
 *.bak
 bench/results*.json
 bench/solutions/
+dist/
+uv.lock

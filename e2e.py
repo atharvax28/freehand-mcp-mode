@@ -16,7 +16,7 @@ from pathlib import Path
 from mcp import Client
 from mcp.client.stdio import StdioServerParameters
 
-from server import allowed_roots
+from freehand_mcp.server import allowed_roots
 
 HERE = Path(__file__).resolve().parent
 SERVER = StdioServerParameters(command=sys.executable, args=[str(HERE / "server.py")])

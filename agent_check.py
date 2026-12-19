@@ -6,7 +6,6 @@ The agent gets no built-in tools, so the only way it can create the file is thro
 """
 import asyncio
 import json
-import os
 import shutil
 import sys
 import tempfile
@@ -14,16 +13,16 @@ from pathlib import Path
 
 from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, ResultMessage, ToolUseBlock, query
 
+from freehand_mcp.server import allowed_roots
+
 HERE = Path(__file__).resolve().parent
-# The install Claude Code will launch the server with, not this venv.
-PYTHON = str(Path(sys.base_prefix) / "python.exe")
 TOOL = "mcp__freehand__freehand_run"
 
 
 async def main() -> int:
-    project = Path(tempfile.mkdtemp(prefix="fhmcp-agent-", dir=json.loads((Path(os.environ["LOCALAPPDATA"]) / "freehand-mcp" / "config.json").read_text())["roots"][0]))
+    project = Path(tempfile.mkdtemp(prefix="fhmcp-agent-", dir=allowed_roots()[0]))
     options = ClaudeAgentOptions(
-        mcp_servers={"freehand": {"type": "stdio", "command": PYTHON, "args": [str(HERE / "server.py")]}},
+        mcp_servers={"freehand": {"type": "stdio", "command": sys.executable, "args": [str(HERE / "server.py")]}},
         strict_mcp_config=True,
         setting_sources=[],
         tools=[],

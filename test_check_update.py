@@ -1,4 +1,4 @@
-from check_update import newest, notice
+from freehand_mcp.check_update import newest, notice
 
 PINNED = 'FreeHand@' + "a" * 40 + '"\nLABEL freehand.version="0.1.5"\n'
 

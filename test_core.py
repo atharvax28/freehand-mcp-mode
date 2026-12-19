@@ -1,12 +1,13 @@
 import json
-from pathlib import Path
+import sys
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import pytest
 
-from core import (Effort, Refusal, Refused, Request, RunResult, container_path, docker_argv, freehand_args,
-                  resolve_project)
-import server
-from server import changed_warnings, env_files, snapshot
+from freehand_mcp import server
+from freehand_mcp.core import (Effort, Refusal, Refused, Request, RunResult, container_path, docker_argv,
+                               freehand_args, resolve_project)
+from freehand_mcp.server import changed_warnings, env_files, snapshot
 
 
 @pytest.fixture
@@ -58,14 +59,40 @@ def test_options_are_passed_in_flag_equals_value_form() -> None:
 
 
 def test_docker_mounts_protected_paths_and_env_files_read_only() -> None:
-    project = Path(r"D:\projects\app")
-    argv = docker_argv(project=project, home=Path(r"C:\h"), name="n", image="img", args=["-p"],
-                       protected=[".git/config"], env_files=["api/.env"], empty_file=Path(r"C:\empty"))
+    project = PureWindowsPath(r"D:\projects\app")
+    argv = docker_argv(project=project, home=PureWindowsPath(r"C:\h"), name="n", image="img", args=["-p"],
+                       protected=[".git/config"], env_files=["api/.env"], empty_file=PureWindowsPath(r"C:\empty"))
     assert container_path(project) == "/w/d/projects/app"
     assert f"type=bind,source={project / '.git/config'},target=/w/d/projects/app/.git/config,readonly" in argv
     assert r"type=bind,source=C:\empty,target=/w/d/projects/app/api/.env,readonly" in argv
     assert argv[-4:] == ["-w", "/w/d/projects/app", "img", "-p"]
     assert "-t" not in argv and "--pull=never" in argv
+    assert "--user" not in argv and "-e" not in argv
+
+
+def test_linux_runs_as_you_and_only_windows_checkouts_get_crlf() -> None:
+    project = PurePosixPath("/home/me/app")
+    argv = docker_argv(project=project, home=PurePosixPath("/h"), name="n", image="img", args=[],
+                       empty_file=PurePosixPath("/e"), user="1000:1000")
+    assert container_path(project) == "/w/home/me/app"
+    assert argv[argv.index("--user") + 1] == "1000:1000" and "HOME=/tmp" in argv
+    assert "GIT_CONFIG_SYSTEM=/etc/gitconfig-windows" not in argv
+    windows = docker_argv(project=project, home=project, name="n", image="img", args=[], empty_file=project, crlf=True)
+    assert "GIT_CONFIG_SYSTEM=/etc/gitconfig-windows" in windows
+
+
+@pytest.mark.parametrize(("platform", "engine", "expected"), [
+    ("linux", "Ubuntu 24.04 [name=seccomp]", "7:8"),
+    ("linux", "Docker Desktop [name=seccomp]", ""),
+    ("linux", "Ubuntu 24.04 [name=rootless]", ""),
+    ("darwin", "Docker Desktop []", ""),
+])
+def test_the_container_user_is_set_only_for_a_plain_linux_engine(monkeypatch, platform, engine, expected) -> None:
+    monkeypatch.setattr(server.sys, "platform", platform)
+    monkeypatch.setattr(server, "_engine", lambda: engine)
+    monkeypatch.setattr(server.os, "getuid", lambda: 7, raising=False)
+    monkeypatch.setattr(server.os, "getgid", lambda: 8, raising=False)
+    assert server.container_user() == expected
 
 
 def test_events_become_a_result_and_noise_is_ignored() -> None:
@@ -109,14 +136,16 @@ def test_new_and_changed_host_executable_files_are_reported(tmp_path: Path) -> N
     assert warned == [".git/config", ".git/hooks/pre-commit", ".mcp.json"]
 
 
-def test_does_not_mount_a_protected_folder_that_is_a_junction_to_elsewhere(tmp_path):
-    import _winapi
-
+def test_does_not_mount_a_protected_folder_that_is_a_link_to_elsewhere(tmp_path):
     project, outside = tmp_path / "project", tmp_path / "outside"
     project.mkdir()
     outside.mkdir()
     (project / ".mcp.json").write_text("{}")
-    _winapi.CreateJunction(str(outside), str(project / ".claude"))
+    if sys.platform == "win32":  # a junction needs no special rights there; a symlink does
+        import _winapi
+        _winapi.CreateJunction(str(outside), str(project / ".claude"))
+    else:
+        (project / ".claude").symlink_to(outside)
     assert server.protected_mounts(project) == [".mcp.json"]
 
 

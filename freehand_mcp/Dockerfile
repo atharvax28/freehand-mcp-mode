@@ -6,9 +6,10 @@ RUN apt-get update \
 
 RUN pip install --no-cache-dir "git+https://github.com/microsoft/FreeHand@e4bfb390e25f8eba3b4c84c55d342aa4ec1b617c" pytest==9.1.1
 
-# The Windows host checks out with autocrlf, and bind-mounted files have a foreign owner.
-RUN git config --system core.autocrlf true \
- && git config --system --add safe.directory '*'
+# Bind-mounted files have a foreign owner. Windows checks out with CRLF, so it gets a second config (see core.py).
+RUN git config --system --add safe.directory '*' \
+ && cp /etc/gitconfig /etc/gitconfig-windows \
+ && git config --file /etc/gitconfig-windows core.autocrlf true
 
 # The release the pinned commit belongs to; check_update.py compares it with upstream.
 LABEL freehand.version="0.1.6"

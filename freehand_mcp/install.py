@@ -1,6 +1,6 @@
 """Set up the freehand MCP server and FreeHand mode for every AI agent found on this machine.
 
-    python install.py --roots <folder> [<folder> ...] [--model NAME]
+    freehand-mcp-mode setup --roots <folder> [<folder> ...] [--model NAME]
 
 Safe to run again: it replaces its own entries and keeps a .bak of each settings file it edits.
 """
@@ -12,11 +12,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-from server import config_path, save_json
+from freehand_mcp.server import config_path, save_json
 
 HERE = Path(__file__).resolve().parent
 HOME = Path.home()
-COMMAND = [sys.executable, str(HERE / "server.py")]
+# A clone registers its forwarder file, which works from any folder; an installed package is run as a module.
+COMMAND = [sys.executable, "-m", "freehand_mcp", "serve"] if "site-packages" in HERE.parts else \
+    [sys.executable, str(HERE.parent / "server.py")]
 NAME = "freehand"
 TOOL_TIMEOUT_S = 1900  # just over the server's own 1800 s default
 ABOUT = ("FreeHand mode. Use only when the person asks for FreeHand mode, where FreeHand writes and runs the code "
@@ -118,12 +120,12 @@ AGENTS = {"claude": ("claude", claude_code), "codex": ("codex", codex), "antigra
           "cursor": ("cursor", cursor), "claude-desktop": (None, claude_desktop)}
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--roots", nargs="+", help="folders whose sub-folders FreeHand may work in")
     parser.add_argument("--model", help="model FreeHand uses when a call names none")
     parser.add_argument("--only", nargs="+", choices=list(AGENTS), help="set up just these agents")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     saved = config_path()
     config = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else {}
@@ -155,7 +157,3 @@ def main() -> int:
             detail = getattr(error, "stderr", None) or error
             print(f"  {name}: FAILED  {str(detail).strip()[:200]}")
     return 1 if failed else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
