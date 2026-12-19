@@ -225,8 +225,9 @@ async def in_container(launch: Launch, stdin: bytes, on_line: Callable[[str], Aw
         if proc.returncode is None:
             # Blocking on purpose: an await here would itself be cancelled along with the MCP request.
             with suppress(subprocess.TimeoutExpired):
-                subprocess.run(["docker", "kill", launch.name], stdin=subprocess.DEVNULL, capture_output=True,
-                               timeout=30)
+                for verb in ("kill", "wait"):  # kill returns before the container has exited
+                    subprocess.run(["docker", verb, launch.name], stdin=subprocess.DEVNULL, capture_output=True,
+                                   timeout=30)
             with suppress(ProcessLookupError):
                 proc.kill()
         warnings = changed_warnings(before, snapshot(launch.project))
