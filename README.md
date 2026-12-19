@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/hero.svg" width="880" alt="freehand-mcp-mode: your agent gives orders, FreeHand writes the code, a sealed box holds it">
+  <img src="docs/hero.svg" width="880" alt="freehand-mcp-mode: your coding agent gives the task, FreeHand writes the code inside Docker">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
   <img alt="Tested on Windows" src="https://img.shields.io/badge/tested_on-Windows-3fb950?style=for-the-badge&labelColor=0a0c11">
 </p>
 
-<h3 align="center">Give any AI agent a second pair of hands, and lock the door behind them.</h3>
+<h3 align="center">Your AI agent hands coding tasks to FreeHand, which works inside a Docker container.</h3>
 
 Microsoft's [FreeHand](https://github.com/microsoft/FreeHand) is a coding agent with one tool, `bash`, and no
 permission prompts. That makes it quick, and it is not something to let loose on your laptop. This puts it in a

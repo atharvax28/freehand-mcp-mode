@@ -1,37 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-label="An agent briefs FreeHand, FreeHand writes code inside a sealed container, the agent checks it">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-label="A terminal: your coding agent gives the task, FreeHand writes the code inside Docker, your agent checks it">
+<!-- One loop is 8 bars at 138 BPM (13.913 s). One beat is 3.125%. Every cut lands on a beat. -->
 <style>
 text{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
-.t{font-size:19px;fill:#c9d1d9}
-.a{animation-duration:11s;animation-iteration-count:infinite;animation-timing-function:linear}
-.a1{animation-name:k1}.a2{animation-name:k2}.a3{animation-name:k3}.a4{animation-name:k4}.a5{animation-name:k5}.a6{animation-name:k6}.a7{animation-name:k7}
-@keyframes k1{0%,2%{opacity:0}4%,95%{opacity:1}100%{opacity:0}}
-@keyframes k2{0%,10%{opacity:0}12%,95%{opacity:1}100%{opacity:0}}
-@keyframes k3{0%,19%{opacity:0}21%,95%{opacity:1}100%{opacity:0}}
-@keyframes k4{0%,28%{opacity:0}30%,95%{opacity:1}100%{opacity:0}}
-@keyframes k5{0%,40%{opacity:0}42%,95%{opacity:1}100%{opacity:0}}
-@keyframes k6{0%,52%{opacity:0}54%,95%{opacity:1}100%{opacity:0}}
-@keyframes k7{0%,64%{opacity:0}66%,95%{opacity:1}100%{opacity:0}}
-.glow{animation:breathe 5s ease-in-out infinite}
-@keyframes breathe{0%,100%{opacity:.35}50%{opacity:.7}}
-.cursor{animation:blink 1s steps(1) infinite}
+.t{font-size:19px;fill:#f4f1ea}
+.cut,.type,.caret,.bloom{animation-duration:13.913s;animation-iteration-count:infinite;animation-timing-function:linear}
+.l2{animation-name:l2}.l3{animation-name:l3}.l4{animation-name:l4}.l5{animation-name:l5}.l6{animation-name:l6}.l7{animation-name:l7}
+@keyframes l2{0%,24.9%{opacity:0}25%,96.8%{opacity:1}96.9%,100%{opacity:0}}
+@keyframes l3{0%,31.15%{opacity:0}31.25%,96.8%{opacity:1}96.9%,100%{opacity:0}}
+@keyframes l4{0%,37.4%{opacity:0}37.5%,96.8%{opacity:1}96.9%,100%{opacity:0}}
+@keyframes l5{0%,49.9%{opacity:0}50%,96.8%{opacity:1}96.9%,100%{opacity:0}}
+@keyframes l6{0%,62.4%{opacity:0}62.5%,96.8%{opacity:1}96.9%,100%{opacity:0}}
+@keyframes l7{0%,74.9%{opacity:0}75%,96.8%{opacity:1}96.9%,100%{opacity:0}}
+.type{animation-name:type;animation-timing-function:steps(35);transform-box:fill-box;transform-origin:right}
+@keyframes type{0%,3.125%{transform:scaleX(1)}18.75%,96.8%{transform:scaleX(0)}96.9%,100%{transform:scaleX(1)}}
+.caret{animation-name:caret;animation-timing-function:steps(35)}
+@keyframes caret{0%,3.125%{transform:translateX(0);opacity:1}18.75%{transform:translateX(401px);opacity:1}21.875%,96.8%{transform:translateX(401px);opacity:0}96.9%,100%{transform:translateX(0);opacity:1}}
+.bloom{opacity:0;animation-name:bloom}
+@keyframes bloom{0%,74.9%{opacity:0}75.4%{opacity:.7}81.25%,100%{opacity:0}}
+.e{fill:#ffb24d;opacity:0;animation:rise 9s linear infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}12%{opacity:.9}70%{opacity:.35}100%{transform:translateY(-470px);opacity:0}}
+.blink{animation:blink .8696s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.a,.glow,.cursor{animation:none}}
+@media (prefers-reduced-motion:reduce){.cut,.blink{animation:none}.type,.caret,.bloom,.e{display:none}}
 </style>
 <defs>
-<linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ff8a2a"/><stop offset=".5" stop-color="#ff4a8d"/><stop offset="1" stop-color="#4a8dff"/></linearGradient>
-<radialGradient id="r"><stop offset="0" stop-color="#ff4a8d" stop-opacity=".55"/><stop offset="1" stop-color="#ff4a8d" stop-opacity="0"/></radialGradient>
+<radialGradient id="light"><stop offset="0" stop-color="#ff7a18" stop-opacity=".45"/><stop offset="1" stop-color="#ff7a18" stop-opacity="0"/></radialGradient>
+<radialGradient id="flash"><stop offset="0" stop-color="#fff4df"/><stop offset=".35" stop-color="#ffb24d" stop-opacity=".8"/><stop offset="1" stop-color="#ff7a18" stop-opacity="0"/></radialGradient>
+<clipPath id="frame"><rect width="960" height="500" rx="18"/></clipPath>
 </defs>
-<rect width="960" height="500" rx="18" fill="#0a0c11"/>
-<ellipse class="glow" cx="480" cy="70" rx="430" ry="150" fill="url(#r)" opacity=".4"/>
-<text x="480" y="72" text-anchor="middle" font-size="52" font-weight="800" fill="url(#g)">freehand-mcp-mode</text>
-<text x="480" y="108" text-anchor="middle" font-size="18" fill="#9aa4b2">your agent gives orders · FreeHand writes the code · a sealed box holds it</text>
-<rect x="60" y="138" width="840" height="326" rx="14" fill="#11151d" stroke="url(#g)" stroke-width="1.5"/>
-<circle cx="88" cy="162" r="6" fill="#ff5f56"/><circle cx="108" cy="162" r="6" fill="#ffbd2e"/><circle cx="128" cy="162" r="6" fill="#27c93f"/>
-<g class="a a1"><text class="t" x="90" y="208"><tspan fill="#3fb950">❯ </tspan>/freehand:mode fix the failing test</text></g>
-<g class="a a2"><text class="t" x="90" y="246"><tspan fill="#8b949e">● </tspan>your agent writes the brief</text></g>
-<g class="a a3"><text class="t" x="90" y="284"><tspan fill="#ff8a2a">● </tspan>FreeHand wakes up inside a container</text></g>
-<g class="a a4"><text class="t" x="112" y="318" style="font-size:16px;fill:#7d8590">only ./my-project is visible · .env reads empty · git hooks locked</text></g>
-<g class="a a5"><text class="t" x="90" y="356"><tspan fill="#ff4a8d">● </tspan>it writes code, runs tests, hands it back</text></g>
-<g class="a a6"><text class="t" x="90" y="394"><tspan fill="#4a8dff">● </tspan>your agent reads the diff and reruns the proof</text></g>
-<g class="a a7"><text class="t" x="90" y="434"><tspan fill="#3fb950">✔ done</tspan> · you review, you ship<tspan class="cursor" fill="#3fb950"> ▊</tspan></text></g>
+<g clip-path="url(#frame)">
+<rect width="960" height="500" fill="#05060a"/>
+<ellipse cx="480" cy="62" rx="420" ry="135" fill="url(#light)"/>
+<circle class="e" cx="34" cy="505" r="2.2"/><circle class="e" cx="118" cy="515" r="1.4" style="animation-delay:-3.4s"/>
+<circle class="e" cx="205" cy="500" r="1.8" style="animation-delay:-6.1s"/><circle class="e" cx="292" cy="520" r="1.2" style="animation-delay:-1.7s"/>
+<circle class="e" cx="371" cy="508" r="2.4" style="animation-delay:-7.8s"/><circle class="e" cx="463" cy="512" r="1.3" style="animation-delay:-4.6s"/>
+<circle class="e" cx="548" cy="503" r="1.9" style="animation-delay:-2.3s"/><circle class="e" cx="640" cy="518" r="1.5" style="animation-delay:-8.4s"/>
+<circle class="e" cx="722" cy="505" r="2.1" style="animation-delay:-5.2s"/><circle class="e" cx="806" cy="510" r="1.2" style="animation-delay:-.8s"/>
+<circle class="e" cx="884" cy="515" r="2.3" style="animation-delay:-6.9s"/><circle class="e" cx="934" cy="500" r="1.6" style="animation-delay:-3s"/>
+<text x="480" y="72" text-anchor="middle" font-size="52" font-weight="800" fill="#f4f1ea">freehand-mcp-mode</text>
+<text x="480" y="108" text-anchor="middle" font-size="16" fill="#b9b4aa">Your coding agent gives the task. FreeHand writes the code inside Docker.</text>
+<rect x="60" y="138" width="840" height="326" rx="14" fill="#0c0d13" stroke="#ffb24d" stroke-opacity=".45"/>
+<g fill="#f4f1ea" fill-opacity=".22"><circle cx="88" cy="162" r="5"/><circle cx="106" cy="162" r="5"/><circle cx="124" cy="162" r="5"/></g>
+<text class="t" x="90" y="208"><tspan fill="#ffb24d">❯ </tspan>/freehand:mode fix the failing test</text>
+<rect class="type" x="111" y="189" width="404" height="26" fill="#0c0d13"/>
+<rect class="caret" x="112" y="192" width="9" height="20" fill="#ffb24d"/>
+<g class="cut l2"><text class="t" x="90" y="246"><tspan fill="#ffb24d">● </tspan>your agent writes the task for FreeHand</text></g>
+<g class="cut l3"><text class="t" x="90" y="284"><tspan fill="#ffb24d">● </tspan>FreeHand starts in a Docker container</text></g>
+<g class="cut l4"><text x="112" y="316" font-size="15" fill="#8d887f">It sees ./my-project and none of your other folders. .env files read as empty.</text></g>
+<g class="cut l5"><text class="t" x="90" y="354"><tspan fill="#ffb24d">● </tspan>FreeHand writes the code and runs the tests</text></g>
+<g class="cut l6"><text class="t" x="90" y="392"><tspan fill="#ffb24d">● </tspan>your agent reads the diff and runs the tests again</text></g>
+<g class="cut l7"><text class="t" x="90" y="436"><tspan fill="#ffb24d">✔ </tspan>the tests pass. Now you review the diff.<tspan class="blink" fill="#ffb24d"> ▊</tspan></text></g>
+<ellipse class="bloom" cx="480" cy="436" rx="620" ry="290" fill="url(#flash)"/>
+</g>
 </svg>
